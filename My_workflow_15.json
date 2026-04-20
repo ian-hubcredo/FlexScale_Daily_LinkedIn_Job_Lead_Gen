@@ -1,0 +1,1965 @@
+{
+  "name": "My workflow 15",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/<REDACTED_ACTOR_ID>/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <APIFY_API_TOKEN>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"job_title\": \"{{ $json['Job title (exact)'] }}\",\n  \"jobs_entries\": {{ $json['How many job posts'] | int }},\n  \"location\": \"{{ $json.Location }}\",\n   \"job_post_time\": \"{{ $json.job_post_time }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        864
+      ],
+      "id": "83ba8db4-b2bd-4195-b47d-8eefcde39636",
+      "name": "Scrape LI Jobs"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(j => ({\n  json: {\n    company_name: j.json.company_name,\n    job_title:   j.json.job_title,\n    job_url:     j.json.job_url,\n    location:    j.json.location,\n    job_id:      j.json.job_id,\n    company_LinkedUrl_url:j.json.company_url\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        864
+      ],
+      "id": "72bc2660-86b0-47e9-a719-e51d68591ab8",
+      "name": "Clean Job List"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5",
+          "mode": "list",
+          "cachedResultName": "gpt-5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        1088
+      ],
+      "id": "73d80d08-ed9e-4f88-88d5-578b638b059b",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domain",
+              "name": "domain",
+              "value": "={{ $json.output.Domain }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1808,
+        864
+      ],
+      "id": "d3bc026f-4cb9-4e29-82bb-41a52778ae2b",
+      "name": "Add Domain"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://emailverifier.reoon.com/api/v1/create-bulk-verification-task",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "emails",
+              "value": "={{ $json.emails }}"
+            },
+            {
+              "name": "key",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4912,
+        688
+      ],
+      "id": "a9036e4e-8f36-4df5-9040-a231c2036999",
+      "name": "Reoon Verify"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b6607db-6bed-4f87-b216-6249afc739cf",
+              "leftValue": "={{ $json.count_processing }}",
+              "rightValue": "={{ $json.count_submitted }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5136,
+        688
+      ],
+      "id": "b4634d78-0081-4858-88f7-a4d0289fc72a",
+      "name": "Email Valid?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <INSTANTLY_API_KEY_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Campaign",
+              "value": "bc31fa52-c0fd-4405-8684-548d76f51ca3"
+            },
+            {
+              "name": "First name"
+            },
+            {
+              "name": "Last Name"
+            },
+            {
+              "name": "Email"
+            },
+            {
+              "name": "Title"
+            },
+            {
+              "name": "Phone"
+            },
+            {
+              "name": "Linkedin"
+            },
+            {
+              "name": "Website"
+            },
+            {
+              "name": "Email Status"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0193217b-2dd5-4f2a-88b5-d35f98def850",
+      "name": "→ Instantly"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.aimfox.com/api/v2/campaigns/{{ $('Config').item.json.aimfoxCampaign }}/audience",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $('Config').item.json.aimfoxKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"profile_url\":\"{{ $json.linkedinUrl }}\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        224
+      ],
+      "id": "d1d6b0cf-5a1b-44e6-971a-6066e7005183",
+      "name": "→ Aimfox"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    apifyToken:       'YOUR_APIFY_TOKEN',\n    googleKey:        'YOUR_GOOGLE_CSE_KEY',\n    googleCx:         'YOUR_CSE_ID',\n    reoonKey:         'YOUR_REOON_KEY',\n    instantlyKey:     'YOUR_INSTANTLY_KEY',\n    instantlyCampaign:'YOUR_INSTANTLY_CAMPAIGN_ID',\n    aimfoxKey:        'YOUR_AIMFOX_KEY',\n    aimfoxCampaign:   'YOUR_AIMFOX_CAMPAIGN_ID',\n    sheetId:          'YOUR_GOOGLE_SHEET_ID',\n    sheetTab:         'Leads'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5360,
+        832
+      ],
+      "id": "621b403f-0dc1-4604-b9b0-060c8e45387c",
+      "name": "Config (fill once)"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Company Name\": \"....\",\n   \"Domain\": \".....\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1152,
+        1088
+      ],
+      "id": "9b55c70f-3a17-4d23-ab2c-1e9e6b148ea9",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Find the **official company domain (website URL)** for the following company.\n\nDetails:\n- Company Name: {{ $json.company_name }}\n- Job Posting URL: {{ $json.job_url }}\n- Company Location: {{ $json.location }}\n- LinkedIn Company URL: {{ $json.company_LinkedUrl_url }}\n\nUse all the above details together to ensure you identify the **correct and verified company website**, not job boards or similar-named companies.\n\nReturn only the following output in this format:\n\nOutput:\n- Company Name: [Extracted from LinkedIn or confirmed source]\n- Domain: [Clean main domain only, e.g., example.com]\n\nIf multiple websites exist, prefer the one that matches the LinkedIn company page or official corporate domain.\nExclude:\n- Job portals (e.g., LinkedIn, Indeed, Glassdoor)\n- Social media links (Facebook, Instagram, etc.)\n- Generic hosting or redirect URLs",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        864
+      ],
+      "id": "0f64d01e-e6c4-4c56-8ad9-6356d3421caf",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apollo.io/api/v1/mixed_people/search?person_seniorities[]=cfo&person_seniorities[]=coo&person_seniorities[]=cto&person_seniorities[]=cso&person_seniorities[]=owner&person_seniorities[]=president&person_seniorities[]=vp%20of%20operations&person_seniorities[]=head%20of%20operations&person_seniorities[]=director%20of%20operations&person_seniorities[]=vp%20of%20finance&person_seniorities[]=director%20of%20finance&contact_email_status[]=verified&contact_email_status[]=likely%20to%20engage&{{ $json.urlQuery }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3344,
+        544
+      ],
+      "id": "99188961-be48-4644-964d-8f152852e5f4",
+      "name": "STEP 1: Apollo People Search"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function Node - Contact Data Extractor\n// Use this in a Function node in your n8n workflow\n\n// For single item processing in n8n\nconst data = $input.item.json;\n\n// Extract people array\nconst people = Array.isArray(data) ? data[0]?.people || [] : data.people || [];\n\n// Map and extract all contact details\nconst extractedContacts = people.map(person => ({\n  // Basic identification\n  id: person.id || '',\n  first_name: person.first_name || '',\n  last_name: person.last_name || '',\n  name: person.name || '',\n  \n  // Contact information\n  email: person.email || '',\n  email_status: person.email_status || '',\n  linkedin_url: person.linkedin_url || '',\n  twitter_url: person.twitter_url || '',\n  github_url: person.github_url || '',\n  facebook_url: person.facebook_url || '',\n  \n  // Professional information\n  title: person.title || '',\n  headline: person.headline || '',\n  seniority: person.seniority || '',\n  \n  // Location information\n  city: person.city || '',\n  state: person.state || '',\n  country: person.country || '',\n  postal_code: person.postal_code || '',\n  formatted_address: person.formatted_address || '',\n  time_zone: person.time_zone || '',\n  \n  // Organization information\n  organization_id: person.organization_id || '',\n  organization_name: person.organization?.name || '',\n  organization_website: person.organization?.website_url || '',\n  organization_phone: person.organization?.phone || '',\n  organization_linkedin: person.organization?.linkedin_url || '',\n  organization_domain: person.organization?.primary_domain || '',\n  organization_founded_year: person.organization?.founded_year || '',\n  \n  // Additional fields\n  photo_url: person.photo_url || '',\n  departments: (person.departments || []).join('; '),\n  subdepartments: (person.subdepartments || []).join('; '),\n  functions: (person.functions || []).join('; '),\n  email_domain_catchall: person.email_domain_catchall || false,\n  \n  // Employment history (current position)\n  current_company: person.employment_history?.[0]?.organization_name || '',\n  current_title: person.employment_history?.[0]?.title || '',\n  current_start_date: person.employment_history?.[0]?.start_date || '',\n  is_current_role: person.employment_history?.[0]?.current || false,\n}));\n\n// Return as array of items for n8n to process\nreturn extractedContacts.map(contact => ({ json: contact }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3568,
+        544
+      ],
+      "id": "63880abf-99d1-42e6-a648-755abdfa1f44",
+      "name": "Prepare Bulk Enrichment Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code Node - Extract Contact Data from Apollo Bulk Enrichment Response\n\nconst items = $input.all();\nconst extractedContacts = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // Check if matches array exists\n  const matches = data.matches || [];\n  \n  matches.forEach(person => {\n    extractedContacts.push({\n      json: {\n        // Basic identification\n        id: person.id || '',\n        first_name: person.first_name || '',\n        last_name: person.last_name || '',\n        name: person.name || '',\n        \n        // Contact information\n        email: person.email || '',\n        email_status: person.email_status || '',\n        phone: person.organization?.phone || person.organization?.primary_phone?.number || '',\n        linkedin_url: person.linkedin_url || '',\n        \n        // Professional information\n        title: person.title || '',\n        position: person.title || '', // Same as title\n        headline: person.headline || '',\n        seniority: person.seniority || '',\n        \n        // Company/Organization information\n        company_name: person.organization?.name || '',\n        organization_id: person.organization_id || '',\n        organization_website: person.organization?.website_url || '',\n        organization_phone: person.organization?.phone || '',\n        organization_domain: person.organization?.primary_domain || '',\n        organization_industry: person.organization?.industry || '',\n        organization_employees: person.organization?.estimated_num_employees || '',\n        organization_revenue: person.organization?.organization_revenue_printed || '',\n        \n        // Location information\n        city: person.city || '',\n        state: person.state || '',\n        country: person.country || '',\n        formatted_address: person.formatted_address || '',\n        \n        // Additional useful fields\n        photo_url: person.photo_url || '',\n        personal_emails: (person.personal_emails || []).join('; '),\n        departments: (person.departments || []).join('; '),\n        subdepartments: (person.subdepartments || []).join('; '),\n        functions: (person.functions || []).join('; '),\n        \n        // Current employment\n        current_company: person.employment_history?.[0]?.organization_name || '',\n        current_title: person.employment_history?.[0]?.title || '',\n        current_start_date: person.employment_history?.[0]?.start_date || '',\n      }\n    });\n  });\n}\n\nreturn extractedContacts;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4464,
+        544
+      ],
+      "id": "e34b2ac1-6f04-4173-b206-72ed5e6b0a10",
+      "name": "Normalize Bulk Results"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1e94b57c-dbbc-444e-ba10-5a394a99790c",
+              "leftValue": "={{ $json.output.Domain }}",
+              "rightValue": "N/A",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "a408a3fe-68ef-4d8b-9eef-718d7b33cd10",
+              "leftValue": "={{ $json.output.Domain }}",
+              "rightValue": "Not Found",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c1eb9da3-e66a-4996-84b0-f2dfb20d23af",
+              "leftValue": "={{ $json.output.Domain }}",
+              "rightValue": "Not found",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        864
+      ],
+      "id": "e1033106-536b-4e7c-9613-af36a66922c2",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 'items' contains the input data from the previous node in n8n workflow\n\n// Extract organizations from the first input item (usually the case)\nconst organizations = items[0].json.organizations || [];\n\n// Filter and map organizations with estimated_num_employees between 11 and 201, checking for nulls\nconst filteredOrgs = organizations\n  .filter(org =>\n    org &&\n    typeof org.estimated_num_employees === 'number' &&\n    org.estimated_num_employees >= 11 &&\n    org.estimated_num_employees <= 201\n  )\n  .map(org => ({\n    id: org.id,\n    name: org.name,\n    website_url: org.website_url,\n    estimated_num_employees: org.estimated_num_employees\n  }));\n\n// Return as new n8n items array (each as one item)\nreturn filteredOrgs.map(org => ({ json: org }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        544
+      ],
+      "id": "dea02dba-6dac-4687-95a6-8cab169d991d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apollo.io/api/v1/people/bulk_match?reveal_personal_emails=true&reveal_phone_number=false'",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"details\": $json.body.details } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4240,
+        544
+      ],
+      "id": "0130a1c2-8eec-4baa-b73d-57895c4d2132",
+      "name": "STEP 1: Apollo People Search1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code goes into an n8n \"Code\" node.\n// It assumes the input is a list of detailed person objects like you provided.\n\n// 1. Get all the incoming items (the list of people).\nconst items = $input.all();\n\n// 2. Use .map() to transform each person object into the required format.\nconst formattedDetails = items.map(item => {\n  const person = item.json;\n\n  // Create a new, smaller object with only the fields Apollo needs for matching.\n  // We include several fields to improve the match accuracy.\n  return {\n    first_name: person.first_name,\n    last_name: person.last_name,\n    linkedin_url: person.linkedin_url,\n    organization_domain: person.organization_domain,\n    title: person.title,\n    id: person.id\n  };\n});\n\n// 3. Create the final request body object, which has a single key \"details\".\nconst requestBody = {\n  details: formattedDetails\n};\n\n// 4. Return the result as a single item.\n// The next node (HTTP Request) will use this output as its body.\nreturn [{\n  json: {\n    // We name the output 'body' for easy reference in the HTTP Request node.\n    body: requestBody\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4016,
+        544
+      ],
+      "id": "9f9046b7-5797-4064-9c97-2617e6e33f02",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "clearDeduplicationHistory",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        864
+      ],
+      "id": "aa1f5abd-4c7e-418e-9ffb-d64cb114103f",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3792,
+        624
+      ],
+      "id": "871fe1ee-e8fe-470b-a17f-16f907238363",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare data for Reoon Bulk Verification\nconst items = $input.all();\n\n// Collect all emails into an array\nconst emails = items\n  .map(item => item.json.email)\n  .filter(email => email && email !== '' && email !== '<REDACTED_EMAIL>');\n\n// Return single item with the array\nreturn [{\n  json: {\n    name: `k ${new Date().toISOString()}`,\n    emails: emails,  // This is an array\n    key: \"<REOON_API_KEY>\"  // Replace with your actual API key\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4688,
+        688
+      ],
+      "id": "7b8370d6-1eb0-412c-b0c1-7256ea6c1e9d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "first_name, last_name, email, email_status, phone, linkedin_url, position, company_name, organization_website, organization_domain, organization_phone, city, state, organization_revenue, country, name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        5136,
+        448
+      ],
+      "id": "4a2fccb0-f43d-4632-bcde-ef2f3c32bbbf",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2fd714e-ddce-41f6-98aa-a4518fc95815",
+              "leftValue": "={{ $('Clean Job List').item.json.job_title }}",
+              "rightValue": "Bookkeeper",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        896
+      ],
+      "id": "9518e834-eb38-4467-a961-b4748db314eb",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://emailverifier.reoon.com/api/v1/create-bulk-verification-task",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "emails",
+              "value": "={{ $json.emails }}"
+            },
+            {
+              "name": "key",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4496,
+        1248
+      ],
+      "id": "8df16b1c-c0e1-4d3a-a539-8cf25d425ddd",
+      "name": "Reoon Verify1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b6607db-6bed-4f87-b216-6249afc739cf",
+              "leftValue": "={{ $json.count_processing }}",
+              "rightValue": "={{ $json.count_submitted }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4720,
+        1248
+      ],
+      "id": "a076e47d-d33d-4af5-9770-64cf230c7d39",
+      "name": "Email Valid?1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <INSTANTLY_API_KEY_BASE64>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Campaign",
+              "value": "bc31fa52-c0fd-4405-8684-548d76f51ca3"
+            },
+            {
+              "name": "First name"
+            },
+            {
+              "name": "Last Name"
+            },
+            {
+              "name": "Email"
+            },
+            {
+              "name": "Title"
+            },
+            {
+              "name": "Phone"
+            },
+            {
+              "name": "Linkedin"
+            },
+            {
+              "name": "Website"
+            },
+            {
+              "name": "Email Status"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        1584
+      ],
+      "id": "a76ddd04-ee02-40cb-986d-394fa37ae910",
+      "name": "→ Instantly1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.aimfox.com/api/v2/campaigns/{{ $('Config').item.json.aimfoxCampaign }}/audience",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $('Config').item.json.aimfoxKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"profile_url\":\"{{ $json.linkedinUrl }}\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        1808
+      ],
+      "id": "c61c3b3d-111d-4a8f-930b-24840c95c2ae",
+      "name": "→ Aimfox1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    apifyToken:       'YOUR_APIFY_TOKEN',\n    googleKey:        'YOUR_GOOGLE_CSE_KEY',\n    googleCx:         'YOUR_CSE_ID',\n    reoonKey:         'YOUR_REOON_KEY',\n    instantlyKey:     'YOUR_INSTANTLY_KEY',\n    instantlyCampaign:'YOUR_INSTANTLY_CAMPAIGN_ID',\n    aimfoxKey:        'YOUR_AIMFOX_KEY',\n    aimfoxCampaign:   'YOUR_AIMFOX_CAMPAIGN_ID',\n    sheetId:          'YOUR_GOOGLE_SHEET_ID',\n    sheetTab:         'Leads'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4944,
+        1360
+      ],
+      "id": "c0ed5a53-cadb-44aa-9eb3-d9b807fcfc41",
+      "name": "Config (fill once)1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apollo.io/api/v1/mixed_people/search?person_seniorities[]=cfo&person_seniorities[]=coo&person_seniorities[]=cto&person_seniorities[]=cso&person_seniorities[]=owner&person_seniorities[]=president&person_seniorities[]=vp%20of%20operations&person_seniorities[]=head%20of%20operations&person_seniorities[]=director%20of%20operations&person_seniorities[]=vp%20of%20finance&person_seniorities[]=director%20of%20finance&contact_email_status[]=verified&contact_email_status[]=likely%20to%20engage&{{ $json.urlQuery }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3024,
+        1056
+      ],
+      "id": "c0c6bbc3-9e33-4a67-ab7c-57e364cab07c",
+      "name": "STEP 1: Apollo People Search2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function Node - Contact Data Extractor\n// Use this in a Function node in your n8n workflow\n\n// For single item processing in n8n\nconst data = $input.item.json;\n\n// Extract people array\nconst people = Array.isArray(data) ? data[0]?.people || [] : data.people || [];\n\n// Map and extract all contact details\nconst extractedContacts = people.map(person => ({\n  // Basic identification\n  id: person.id || '',\n  first_name: person.first_name || '',\n  last_name: person.last_name || '',\n  name: person.name || '',\n  \n  // Contact information\n  email: person.email || '',\n  email_status: person.email_status || '',\n  linkedin_url: person.linkedin_url || '',\n  twitter_url: person.twitter_url || '',\n  github_url: person.github_url || '',\n  facebook_url: person.facebook_url || '',\n  \n  // Professional information\n  title: person.title || '',\n  headline: person.headline || '',\n  seniority: person.seniority || '',\n  \n  // Location information\n  city: person.city || '',\n  state: person.state || '',\n  country: person.country || '',\n  postal_code: person.postal_code || '',\n  formatted_address: person.formatted_address || '',\n  time_zone: person.time_zone || '',\n  \n  // Organization information\n  organization_id: person.organization_id || '',\n  organization_name: person.organization?.name || '',\n  organization_website: person.organization?.website_url || '',\n  organization_phone: person.organization?.phone || '',\n  organization_linkedin: person.organization?.linkedin_url || '',\n  organization_domain: person.organization?.primary_domain || '',\n  organization_founded_year: person.organization?.founded_year || '',\n  \n  // Additional fields\n  photo_url: person.photo_url || '',\n  departments: (person.departments || []).join('; '),\n  subdepartments: (person.subdepartments || []).join('; '),\n  functions: (person.functions || []).join('; '),\n  email_domain_catchall: person.email_domain_catchall || false,\n  \n  // Employment history (current position)\n  current_company: person.employment_history?.[0]?.organization_name || '',\n  current_title: person.employment_history?.[0]?.title || '',\n  current_start_date: person.employment_history?.[0]?.start_date || '',\n  is_current_role: person.employment_history?.[0]?.current || false,\n}));\n\n// Return as array of items for n8n to process\nreturn extractedContacts.map(contact => ({ json: contact }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3200,
+        1056
+      ],
+      "id": "0bfc1ea4-7466-4c20-8b4e-db9da1acac54",
+      "name": "Prepare Bulk Enrichment Data1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code Node - Extract Contact Data from Apollo Bulk Enrichment Response\n\nconst items = $input.all();\nconst extractedContacts = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // Check if matches array exists\n  const matches = data.matches || [];\n  \n  matches.forEach(person => {\n    extractedContacts.push({\n      json: {\n        // Basic identification\n        id: person.id || '',\n        first_name: person.first_name || '',\n        last_name: person.last_name || '',\n        name: person.name || '',\n        \n        // Contact information\n        email: person.email || '',\n        email_status: person.email_status || '',\n        phone: person.organization?.phone || person.organization?.primary_phone?.number || '',\n        linkedin_url: person.linkedin_url || '',\n        \n        // Professional information\n        title: person.title || '',\n        position: person.title || '', // Same as title\n        headline: person.headline || '',\n        seniority: person.seniority || '',\n        \n        // Company/Organization information\n        company_name: person.organization?.name || '',\n        organization_id: person.organization_id || '',\n        organization_website: person.organization?.website_url || '',\n        organization_phone: person.organization?.phone || '',\n        organization_domain: person.organization?.primary_domain || '',\n        organization_industry: person.organization?.industry || '',\n        organization_employees: person.organization?.estimated_num_employees || '',\n        organization_revenue: person.organization?.organization_revenue_printed || '',\n        \n        // Location information\n        city: person.city || '',\n        state: person.state || '',\n        country: person.country || '',\n        formatted_address: person.formatted_address || '',\n        \n        // Additional useful fields\n        photo_url: person.photo_url || '',\n        personal_emails: (person.personal_emails || []).join('; '),\n        departments: (person.departments || []).join('; '),\n        subdepartments: (person.subdepartments || []).join('; '),\n        functions: (person.functions || []).join('; '),\n        \n        // Current employment\n        current_company: person.employment_history?.[0]?.organization_name || '',\n        current_title: person.employment_history?.[0]?.title || '',\n        current_start_date: person.employment_history?.[0]?.start_date || '',\n      }\n    });\n  });\n}\n\nreturn extractedContacts;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        1104
+      ],
+      "id": "b702835f-d62b-40a8-b53c-89c7a5330d41",
+      "name": "Normalize Bulk Results1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 'items' contains the input data from the previous node in n8n workflow\n\n// Extract organizations from the first input item (usually the case)\nconst organizations = items[0].json.organizations || [];\n\n// Filter and map organizations with estimated_num_employees between 11 and 201, checking for nulls\nconst filteredOrgs = organizations\n  .filter(org =>\n    org &&\n    typeof org.estimated_num_employees === 'number' &&\n    org.estimated_num_employees >= 11 &&\n    org.estimated_num_employees <= 201\n  )\n  .map(org => ({\n    id: org.id,\n    name: org.name,\n    website_url: org.website_url,\n    estimated_num_employees: org.estimated_num_employees\n  }));\n\n// Return as new n8n items array (each as one item)\nreturn filteredOrgs.map(org => ({ json: org }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        1008
+      ],
+      "id": "394fc55a-c468-4971-b878-abbff34a4ca6",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apollo.io/api/v1/people/bulk_match?reveal_personal_emails=true&reveal_phone_number=false'",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"details\": $json.body.details } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3824,
+        1104
+      ],
+      "id": "9b74672d-242a-4b2e-b216-a6ffd37c92ad",
+      "name": "STEP 1: Apollo People Search3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code goes into an n8n \"Code\" node.\n// It assumes the input is a list of detailed person objects like you provided.\n\n// 1. Get all the incoming items (the list of people).\nconst items = $input.all();\n\n// 2. Use .map() to transform each person object into the required format.\nconst formattedDetails = items.map(item => {\n  const person = item.json;\n\n  // Create a new, smaller object with only the fields Apollo needs for matching.\n  // We include several fields to improve the match accuracy.\n  return {\n    first_name: person.first_name,\n    last_name: person.last_name,\n    linkedin_url: person.linkedin_url,\n    organization_domain: person.organization_domain,\n    title: person.title,\n    id: person.id\n  };\n});\n\n// 3. Create the final request body object, which has a single key \"details\".\nconst requestBody = {\n  details: formattedDetails\n};\n\n// 4. Return the result as a single item.\n// The next node (HTTP Request) will use this output as its body.\nreturn [{\n  json: {\n    // We name the output 'body' for easy reference in the HTTP Request node.\n    body: requestBody\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        1104
+      ],
+      "id": "b6fba925-207a-4d1f-9620-b738c320ae98",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3376,
+        1168
+      ],
+      "id": "43f8366f-5610-46fe-b221-3127d12baac4",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare data for Reoon Bulk Verification\nconst items = $input.all();\n\n// Collect all emails into an array\nconst emails = items\n  .map(item => item.json.email)\n  .filter(email => email && email !== '' && email !== '<REDACTED_EMAIL>');\n\n// Return single item with the array\nreturn [{\n  json: {\n    name: `k ${new Date().toISOString()}`,\n    emails: emails,  // This is an array\n    key: \"<REOON_API_KEY>\"  // Replace with your actual API key\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4272,
+        1248
+      ],
+      "id": "13fcb0e3-ec2d-4568-9c7f-391947a393b4",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "first_name, last_name, email, email_status, phone, linkedin_url, position, company_name, organization_website, organization_domain, organization_phone, city, state, organization_revenue, country, name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        4720,
+        1008
+      ],
+      "id": "346f9afd-c4ed-4b0a-bbfd-fd2fa1f705d3",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cpGb62N49IJ87N0c_k0ZPmPTiL0uP8Z21xOqmAmWElg",
+          "mode": "list",
+          "cachedResultName": "FlexScale Project",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Book-Keepers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First Name": "={{ $json.first_name }}",
+            "Last Name": "={{ $json.last_name }}",
+            "Company Name": "={{ $json.company_name }}",
+            "LinkedIn": "={{ $json.linkedin_url }}",
+            "Email ": "={{ $json.email }}",
+            "Organization Domain ": "={{ $json.organization_domain }}",
+            "Full Name": "<REDACTED_NAME>",
+            "Phone ": "={{ $json.phone }}",
+            "Position": "={{ $json.position }}",
+            "Organization website": "={{ $json.organization_website }}",
+            "State": "={{ $json.state }}",
+            "City": "={{ $json.city }}",
+            "Organization Phone": "={{ $json.organization_phone }}",
+            "Email Verified?": "={{ $json.email_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone ",
+              "displayName": "Phone ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email Verified?",
+              "displayName": "Email Verified?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Position",
+              "displayName": "Position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Organization Domain ",
+              "displayName": "Organization Domain ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Organization Phone",
+              "displayName": "Organization Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "State",
+              "displayName": "State",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Revenue",
+              "displayName": "Revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Organization website",
+              "displayName": "Organization website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5360,
+        592
+      ],
+      "id": "9f4673ac-6a9c-411a-9cdc-5ebd255012c1",
+      "name": "BookKeepers sheet"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1m0uSGyLs14gSvr__P1CDLma6Hcsu03npACAez5xxIPI",
+          "mode": "list",
+          "cachedResultName": "Accountancy FlexScale",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 827371809,
+          "mode": "list",
+          "cachedResultName": "Accountancy",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit#gid=827371809"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First Name": "={{ $json.first_name }}",
+            "Last Name": "={{ $json.last_name }}",
+            "Full Name": "<REDACTED_NAME>",
+            "LinkedIn": "={{ $json.linkedin_url }}",
+            "Email ": "={{ $json.email }}",
+            "Phone ": "={{ $json.phone }}",
+            "Email Verified?": "={{ $json.email_status }}",
+            "Position": "={{ $json.position }}",
+            "Organization Domain ": "={{ $json.organization_domain }}",
+            "Organization Phone": "={{ $json.organization_phone }}",
+            "City": "={{ $json.city }}",
+            "Company Name": "={{ $json.name }}",
+            "State": "={{ $json.state }}",
+            "Revenue": "={{ $json.organization_revenue }}",
+            "Organization website": "={{ $json.organization_website }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone ",
+              "displayName": "Phone ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Verified?",
+              "displayName": "Email Verified?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Position",
+              "displayName": "Position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Organization Domain ",
+              "displayName": "Organization Domain ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Organization Phone",
+              "displayName": "Organization Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "State",
+              "displayName": "State",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Revenue",
+              "displayName": "Revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Organization website",
+              "displayName": "Organization website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4944,
+        1152
+      ],
+      "id": "13c419b7-55de-41e9-b720-13f3fde85f56",
+      "name": "Accountancy sheet"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d0cea59-2871-4d38-b609-e85d595e3023",
+              "name": "Job title (exact)",
+              "value": "BookKeeper",
+              "type": "string"
+            },
+            {
+              "id": "d4784895-626b-499a-8406-baeae39b12fb",
+              "name": "Location",
+              "value": "United States",
+              "type": "string"
+            },
+            {
+              "id": "14ab9bef-087c-4be5-a8ac-96be8d23682e",
+              "name": "How many job posts",
+              "value": "20",
+              "type": "string"
+            },
+            {
+              "id": "8871e261-0a88-4dbd-abb9-c7ce6b4ebf8c",
+              "name": "job_post_time",
+              "value": "r2592000",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        864
+      ],
+      "id": "b039aa91-44ad-4614-94ef-4d4cdd0a45c7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        864
+      ],
+      "id": "1a6eff20-9e0c-45eb-bf92-3878c19f3e54",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        1088
+      ],
+      "id": "97665206-3995-4adb-b722-4372a35a8ff1",
+      "name": "Search in Tavily"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apollo.io/api/v1/organizations/bulk_enrich?{{ $json.urlParams }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2688,
+        544
+      ],
+      "id": "5653afe2-472f-4ba4-94e8-32f91f384f2b",
+      "name": "Organization Enrichment (Bookkeeper)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apollo.io/api/v1/organizations/bulk_enrich?{{ $json.urlParams }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        1008
+      ],
+      "id": "ad851e89-e5e3-425f-9b13-d07c7bd692a8",
+      "name": "Organization Enrichment (Accountancy)"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1360,
+        416
+      ],
+      "typeVersion": 1,
+      "id": "84f5ab60-358f-4995-9698-08ced86fae25",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2096,
+        560
+      ],
+      "id": "1c517439-1105-4155-85db-639cdb825fc7",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2048,
+        1120
+      ],
+      "id": "95f3be81-e53d-45fb-9b43-b8f20636be51",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const domains = $input.all().map((item) => item.json.domain);\nconst urlParams = domains.map((domain) => `domains[]=${domain}`).join(\"&\");\n\nreturn [{ json: { urlParams } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        592
+      ],
+      "id": "8404c9a0-31a8-4c06-ac84-ffcc45c83c63",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "jsCode": "const domains = $input.all().map((item) => item.json.domain);\nconst urlParams = domains.map((domain) => `domains[]=${domain}`).join(\"&\");\n\nreturn [{ json: { urlParams } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        1104
+      ],
+      "id": "c7237329-b5d4-44ed-9b89-817129efba38",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 'items' is the input array of objects from previous node, each with 'id' in json\nconst inputs = items.map(item => item.json);\n\n// Map the ids and create URL query string for organization_ids[]\nconst urlQuery = inputs\n  .map(obj => obj.id)\n  .filter(id => id && id.trim() !== '')  // filter out empty ids if any\n  .map(id => `organization_ids[]=${encodeURIComponent(id.trim())}`)\n  .join('&');\n\n// Output the URL parameter string as 'urlQuery'\nreturn [{ json: { urlQuery } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        544
+      ],
+      "id": "aa236240-5e58-44bc-a491-c0cd248d5e28",
+      "name": "Code in JavaScript8"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 'items' is the input array of objects from previous node, each with 'id' in json\nconst inputs = items.map(item => item.json);\n\n// Map the ids and create URL query string for organization_ids[]\nconst urlQuery = inputs\n  .map(obj => obj.id)\n  .filter(id => id && id.trim() !== '')  // filter out empty ids if any\n  .map(id => `organization_ids[]=${encodeURIComponent(id.trim())}`)\n  .join('&');\n\n// Output the URL parameter string as 'urlQuery'\nreturn [{ json: { urlQuery } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2864,
+        1008
+      ],
+      "id": "cfd76737-0b6f-4e1e-8c51-b18c868eba4d",
+      "name": "Code in JavaScript9"
+    }
+  ],
+  "connections": {
+    "Scrape LI Jobs": {
+      "main": [
+        [
+          {
+            "node": "Clean Job List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Job List": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Domain": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reoon Verify": {
+      "main": [
+        [
+          {
+            "node": "Email Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Valid?": {
+      "main": [
+        [
+          {
+            "node": "BookKeepers sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Config (fill once)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STEP 1: Apollo People Search": {
+      "main": [
+        [
+          {
+            "node": "Prepare Bulk Enrichment Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Bulk Enrichment Data": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Bulk Results": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STEP 1: Apollo People Search1": {
+      "main": [
+        [
+          {
+            "node": "Normalize Bulk Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "STEP 1: Apollo People Search1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Add Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Reoon Verify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "BookKeepers sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reoon Verify1": {
+      "main": [
+        [
+          {
+            "node": "Email Valid?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Valid?1": {
+      "main": [
+        [
+          {
+            "node": "Accountancy sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Config (fill once)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STEP 1: Apollo People Search2": {
+      "main": [
+        [
+          {
+            "node": "Prepare Bulk Enrichment Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Bulk Enrichment Data1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Bulk Results1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STEP 1: Apollo People Search3": {
+      "main": [
+        [
+          {
+            "node": "Normalize Bulk Results1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "STEP 1: Apollo People Search3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Reoon Verify1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Accountancy sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BookKeepers sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accountancy sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Scrape LI Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organization Enrichment (Bookkeeper)": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organization Enrichment (Accountancy)": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "Organization Enrichment (Bookkeeper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Organization Enrichment (Accountancy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript8": {
+      "main": [
+        [
+          {
+            "node": "STEP 1: Apollo People Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript9": {
+      "main": [
+        [
+          {
+            "node": "STEP 1: Apollo People Search2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
